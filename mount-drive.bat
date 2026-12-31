@@ -6,22 +6,30 @@ set PORT=%~2
 if "%PORT%"=="" set PORT=49200
 set DAV_URL=http://127.0.0.1:%PORT%
 
-echo Mounting TeleVault (%DAV_URL%) as %LETTER% ...
+echo Mounting Astor TeleDrive (%DAV_URL%) as %LETTER% ...
 
-where rclone >nul 2>nul
-if %ERRORLEVEL%==0 (
-  if exist "C:\Program Files (x86)\WinFsp" set HAS_WINFSP=1
-  if exist "C:\Program Files\WinFsp" set HAS_WINFSP=1
+set RCLONE_BIN=
+where rclone >nul 2>nul && set RCLONE_BIN=rclone
+if not defined RCLONE_BIN if exist "%LOCALAPPDATA%\Microsoft\WinGet\Links\rclone.exe" set RCLONE_BIN=%LOCALAPPDATA%\Microsoft\WinGet\Links\rclone.exe
+if not defined RCLONE_BIN (
+  for /r "%LOCALAPPDATA%\Microsoft\WinGet\Packages" %%F in (rclone.exe) do set RCLONE_BIN=%%F
 )
 
-if defined HAS_WINFSP (
-  echo Found rclone + WinFsp! Mounting high-speed VFS drive (no 50MB limit^)...
-  start "TeleVault Mount (%LETTER%)" rclone mount :webdav: %LETTER% ^
+set HAS_WINFSP=
+if exist "C:\Program Files (x86)\WinFsp" set HAS_WINFSP=1
+if exist "C:\Program Files\WinFsp" set HAS_WINFSP=1
+
+if defined RCLONE_BIN if defined HAS_WINFSP (
+  echo Found rclone + WinFsp! Cleaning old WebDAV mapping...
+  net use %LETTER% /delete /y >nul 2>nul
+  taskkill /FI "WINDOWTITLE eq Astor TeleDrive Mount (%LETTER%)*" /F >nul 2>nul
+  echo Mounting true local VFS drive (no 50MB limit, full ZIP extract and game play support^)...
+  start "Astor TeleDrive Mount (%LETTER%)" "%RCLONE_BIN%" mount :webdav: %LETTER% ^
     --webdav-url %DAV_URL% ^
     --vfs-cache-mode full ^
     --vfs-write-back 2s ^
-    --vfs-cache-max-size 2G ^
-    --volname "TeleVault (Encrypted)"
+    --vfs-cache-max-size 4G ^
+    --volname "Astor TeleDrive"
   echo Mounted %LETTER% via rclone + WinFsp!
   exit /b 0
 )
@@ -31,13 +39,12 @@ net use %LETTER% /delete /y >nul 2>nul
 net use %LETTER% %DAV_URL% /persistent:no
 if %ERRORLEVEL%==0 (
   echo Mounted %LETTER% via Windows WebDAV!
-  echo Note: Built-in WebClient caps single downloads at 50 MB by default.
-  echo For 5 GB+ files directly in File Explorer, install WinFsp + rclone.
+  echo Note: Built-in WebClient blocks direct ZIP extraction and caps downloads at 50 MB.
+  echo Install WinFsp + rclone for full local-disk support:
+  echo   winget install WinFsp.WinFsp
+  echo   winget install Rclone.Rclone
   exit /b 0
 ) else (
-  echo [FAILED] Could not mount %LETTER%. Make sure:
-  echo   1. TeleVault is running and UNLOCKED in browser
-  echo   2. Windows "WebClient" service is started (services.msc)
-  echo   OR install WinFsp + rclone for the best pen-drive experience.
+  echo [FAILED] Could not mount %LETTER%. Make sure Astor TeleDrive is running and UNLOCKED.
   exit /b 1
 )

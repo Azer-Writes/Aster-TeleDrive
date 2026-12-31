@@ -81,15 +81,18 @@ Or on Windows, double-click **`start-televault.bat`**.
 
 ---
 
-## Mount as Windows Drive (`T:`)
+## Mount as Windows Drive (`T:`) & ZIP / Portable Games
 
 - **WebDAV Endpoint:** `http://127.0.0.1:49200`
 - Click **Mount T:** in the dashboard or run `mount-drive.bat`.
-- **Recommended for 5 GB+ files in File Explorer:** Windows' built-in WebClient displays your local `C:` disk size (`DavWWWRoot`) and caps single downloads at 50 MB. Install **WinFsp** and **rclone**, then remount — `mount-drive.bat` auto-detects them for full high-speed VFS caching:
+- **Direct `.zip` Extraction & Playing Portable `.exe` Games:**
+  - Windows' built-in WebClient (`DavWWWRoot`) treats `http://127.0.0.1` as an untrusted Internet Zone — it shows *"Opening these files might be harmful"*, blocks `.zip` extraction (*"Access denied"*), and caps downloads at 50 MB.
+  - **Install WinFsp + rclone** once and `mount-drive.bat` auto-detects them (even from WinGet paths) and mounts `T:` as a **true local VFS disk** with a 4 GB write-back cache — **zero security warnings, direct `.zip` extraction, direct portable `.exe` execution, and 5 GB+ file support!**
   ```powershell
   winget install WinFsp.WinFsp
   winget install Rclone.Rclone
   ```
+  *(Note: Large games load into rclone's local cache on first launch, then run at full SSD speed.)*
 
 ---
 
