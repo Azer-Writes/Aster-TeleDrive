@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="./assets/hero-banner.jpg" alt="Aster TeleDrive — Zero-Knowledge Encrypted Telegram Virtual Drive" width="100%" />
+<img src="./assets/hero-banner.jpg" alt="Astor TeleDrive — Zero-Knowledge Encrypted Telegram Virtual Drive" width="100%" />
 
 <br />
 
-# Aster TeleDrive
+# Astor TeleDrive
 
 **Ultra-lightweight, zero-knowledge encrypted virtual cloud drive backed by Telegram.**  
 Built on pure Node.js built-ins (`node:sqlite`, `node:crypto`, `node:http`, `node:zlib`) — **no Electron bloat (~78 MB RAM)**.
 
-[![CI](https://github.com/John-Doe-writes/Aster-TeleDrive/actions/workflows/ci.yml/badge.svg)](https://github.com/John-Doe-writes/Aster-TeleDrive/actions/workflows/ci.yml)
+[![CI](https://github.com/Azer-Writes/Astor-TeleDrive/actions/workflows/ci.yml/badge.svg)](https://github.com/Azer-Writes/Astor-TeleDrive/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.5-339933?logo=node.js&logoColor=white)
 ![Encryption](https://img.shields.io/badge/Encryption-AES--256--GCM-4f8cff)
 ![RAM](https://img.shields.io/badge/Idle%20RAM-~78%20MB-f5b942)
@@ -21,9 +21,9 @@ Built on pure Node.js built-ins (`node:sqlite`, `node:crypto`, `node:http`, `nod
 
 ---
 
-## Why Aster TeleDrive?
+## Why Astor TeleDrive?
 
-| Feature | Typical Electron Wrappers | **Aster TeleDrive** |
+| Feature | Typical Electron Wrappers | **Astor TeleDrive** |
 | :--- | :---: | :---: |
 | Memory footprint | 400–600 MB | **~78 MB RSS** (~23 MB heap) |
 | Encryption by default | Often optional / OFF | **Mandatory AES-256-GCM + AAD** |
@@ -40,7 +40,7 @@ Built on pure Node.js built-ins (`node:sqlite`, `node:crypto`, `node:http`, `nod
 
 ```mermaid
 flowchart LR
-    A["Windows File Explorer (T: Drive)"] -->|WebDAV / rclone+WinFsp| B["Aster TeleDrive Engine (127.0.0.1:49200)"]
+    A["Windows File Explorer (T: Drive)"] -->|WebDAV / rclone+WinFsp| B["Astor TeleDrive Engine (127.0.0.1:49200)"]
     U["Web Dashboard (127.0.0.1:49201)"] -->|REST + SSE| B
     B --> C["Local Write-Back Cache"]
     B --> D["SQLite Metadata Index"]
@@ -65,8 +65,8 @@ flowchart LR
 ## Quick Start
 
 ```bash
-git clone https://github.com/John-Doe-writes/Aster-TeleDrive.git
-cd Aster-TeleDrive
+git clone https://github.com/Azer-Writes/Astor-TeleDrive.git
+cd Astor-TeleDrive
 npm install
 npm start
 ```

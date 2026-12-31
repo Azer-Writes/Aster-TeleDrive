@@ -1,4 +1,4 @@
-# Easy Step-by-Step Setup Guide — Aster TeleDrive
+# Easy Step-by-Step Setup Guide — Astor TeleDrive
 
 Follow these 5 simple steps to download, set up, and run **Aster TeleDrive** on Windows in under 2 minutes — **no coding needed**.
 
@@ -18,10 +18,10 @@ winget install Rclone.Rclone
 ---
 
 ## Step 2: Download Aster TeleDrive
-- Click the green **`<> Code`** button at the top of the GitHub repo → **Download ZIP** → extract the folder anywhere (e.g. `Documents\Aster-TeleDrive`).
+- Click the green **`<> Code`** button at the top of the GitHub repo → **Download ZIP** → extract the folder anywhere (e.g. `Documents\Astor-TeleDrive`).
 - Or clone with Git:
   ```bash
-  git clone https://github.com/John-Doe-writes/Aster-TeleDrive.git
+  git clone https://github.com/Azer-Writes/Astor-TeleDrive.git
   ```
 
 ---
@@ -58,6 +58,8 @@ winget install Rclone.Rclone
 ## Troubleshooting
 - **Browser shows "Open the dashboard and unlock your vault first":**  
   You opened port **`49200`** (WebDAV drive port). Open **`http://127.0.0.1:49201`** instead!
+- **Explorer shows "Opening these files might be harmful" or ZIP "Access denied":**  
+  Windows treats `http://127.0.0.1` (`DavWWWRoot`) as an untrusted Internet Zone and blocks `zipfldr.dll` extraction over `WebClient`. **Fix:** Install **WinFsp + rclone** (`winget install WinFsp.WinFsp` and `winget install Rclone.Rclone`), then unmount and click **Mount T:** again — `T:` becomes a true local filesystem with zero warnings, full `.zip` extraction, and no 50 MB limit!
 - **Explorer shows `DavWWWRoot` and your local `C:` disk size (e.g. 237 GB):**  
   That's normal when using Windows' built-in WebDAV client without `WinFsp + rclone`. Install them (Step 1) and remount.
 - **Want to stop Aster TeleDrive cleanly?**  

@@ -1,6 +1,6 @@
 # Terms of Use & Disclaimer
 
-**Project:** Aster TeleDrive (`TeleVault` engine)  
+**Project:** Astor TeleDrive (`TeleVault` engine)  
 **Last Updated:** 2026-12-31
 
 By downloading, running, or modifying Aster TeleDrive, you acknowledge and agree to the following terms:
