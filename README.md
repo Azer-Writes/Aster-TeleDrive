@@ -15,7 +15,7 @@ Built on pure Node.js built-ins (`node:sqlite`, `node:crypto`, `node:http`, `nod
 ![RAM](https://img.shields.io/badge/Idle%20RAM-~78%20MB-f5b942)
 ![License](https://img.shields.io/badge/License-MIT-1ec997)
 
-[Quick Start](#quick-start) • [Security Model](./SECURITY.md) • [Terms & Disclaimer](./TERMS.md) • [Contributing](./CONTRIBUTING.md) • [Changelog](./CHANGELOG.md)
+[Easy Setup Guide](./SETUP_GUIDE.md) • [Quick Start](#quick-start) • [Security Model](./SECURITY.md) • [Terms & Disclaimer](./TERMS.md) • [Contributing](./CONTRIBUTING.md) • [Changelog](./CHANGELOG.md)
 
 </div>
 
