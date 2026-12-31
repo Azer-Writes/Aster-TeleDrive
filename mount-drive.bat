@@ -20,17 +20,11 @@ if exist "C:\Program Files (x86)\WinFsp" set HAS_WINFSP=1
 if exist "C:\Program Files\WinFsp" set HAS_WINFSP=1
 
 if defined RCLONE_BIN if defined HAS_WINFSP (
-  echo Found rclone + WinFsp! Cleaning old WebDAV mapping...
   net use %LETTER% /delete /y >nul 2>nul
-  taskkill /FI "WINDOWTITLE eq Astor TeleDrive Mount (%LETTER%)*" /F >nul 2>nul
-  echo Mounting true local VFS drive (no 50MB limit, full ZIP extract and game play support^)...
-  start "Astor TeleDrive Mount (%LETTER%)" "%RCLONE_BIN%" mount :webdav: %LETTER% ^
-    --webdav-url %DAV_URL% ^
-    --vfs-cache-mode full ^
-    --vfs-write-back 2s ^
-    --vfs-cache-max-size 4G ^
-    --volname "Astor TeleDrive"
-  echo Mounted %LETTER% via rclone + WinFsp!
+  powershell -NoProfile -WindowStyle Hidden -Command "Get-Process rclone -ErrorAction SilentlyContinue | Stop-Process -Force" >nul 2>nul
+  powershell -NoProfile -Command "Start-Process -FilePath '%RCLONE_BIN%' -WindowStyle Hidden -ArgumentList 'mount',':webdav:','%LETTER%','--webdav-url','%DAV_URL%','--vfs-cache-mode','full','--vfs-write-back','2s','--vfs-cache-max-size','4G','--volname','AstorTeleDrive','--no-console','--log-file','%TEMP%\rclone-teledrive.log','--log-level','ERROR'"
+  echo Mounted %LETTER% silently in the background via rclone + WinFsp!
+  echo Zero popup windows, full ZIP extraction, and no 50 MB limit.
   exit /b 0
 )
 
@@ -39,8 +33,7 @@ net use %LETTER% /delete /y >nul 2>nul
 net use %LETTER% %DAV_URL% /persistent:no
 if %ERRORLEVEL%==0 (
   echo Mounted %LETTER% via Windows WebDAV!
-  echo Note: Built-in WebClient blocks direct ZIP extraction and caps downloads at 50 MB.
-  echo Install WinFsp + rclone for full local-disk support:
+  echo Note: Install WinFsp + rclone for direct ZIP extraction and 50 MB+ files:
   echo   winget install WinFsp.WinFsp
   echo   winget install Rclone.Rclone
   exit /b 0
