@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Local runtime data & secrets (NEVER commit!)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.enc
+*.pending
+*.session
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+config.local.json
+*.pem
+*.key
+
+# Build / cache / OS files
+dist/
+build/
+tmp/
+.cache/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

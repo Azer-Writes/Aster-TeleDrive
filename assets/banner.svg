@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e14"/>
+      <stop offset="55%" stop-color="#111a2e"/>
+      <stop offset="100%" stop-color="#0a1622"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4f8cff"/>
+      <stop offset="100%" stop-color="#1ec997"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="25%" cy="30%" r="40%">
+      <stop offset="0%" stop-color="#4f8cff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#4f8cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="75%" r="42%">
+      <stop offset="0%" stop-color="#1ec997" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1ec997" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#252f45" stroke-width="0.8" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="420" rx="22" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="22" fill="url(#grid)"/>
+  <rect width="1280" height="420" rx="22" fill="url(#glow1)"/>
+  <rect width="1280" height="420" rx="22" fill="url(#glow2)"/>
+  <rect x="1.5" y="1.5" width="1277" height="417" rx="21" fill="none" stroke="#2a3650" stroke-width="2"/>
+
+  <!-- Emblem -->
+  <g transform="translate(96, 122)">
+    <rect width="136" height="136" rx="30" fill="url(#accent)"/>
+    <path d="M68 28 L104 42 V69 C104 92 89 109 68 117 C47 109 32 92 32 69 V42 Z" fill="#0b0e14" fill-opacity="0.92"/>
+    <rect x="53" y="65" width="30" height="24" rx="5" fill="url(#accent)"/>
+    <path d="M58 65 V56 A10 10 0 0 1 78 56 V65" fill="none" stroke="#1ec997" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="68" cy="76" r="3.5" fill="#0b0e14"/>
+  </g>
+
+  <!-- Title & Subtitle -->
+  <text x="274" y="176" fill="#eef3fc" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">Aster TeleDrive</text>
+  <text x="276" y="224" fill="#99a8c5" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="25" font-weight="400">Zero-Knowledge Encrypted Telegram Virtual Drive • ~78 MB RAM</text>
+
+  <!-- Feature Pills -->
+  <g transform="translate(276, 260)" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="16" font-weight="600">
+    <rect x="0" y="0" width="166" height="38" rx="19" fill="#172338" stroke="#4f8cff" stroke-opacity="0.55"/>
+    <text x="83" y="25" text-anchor="middle" fill="#a8c9ff">AES-256-GCM</text>
+
+    <rect x="182" y="0" width="166" height="38" rx="19" fill="#132926" stroke="#1ec997" stroke-opacity="0.55"/>
+    <text x="265" y="25" text-anchor="middle" fill="#7cf0cb">No Electron</text>
+
+    <rect x="364" y="0" width="194" height="38" rx="19" fill="#172338" stroke="#4f8cff" stroke-opacity="0.45"/>
+    <text x="461" y="25" text-anchor="middle" fill="#a8c9ff">Parallel Chunking</text>
+
+    <rect x="574" y="0" width="180" height="38" rx="19" fill="#1a2234" stroke="#8b98b2" stroke-opacity="0.45"/>
+    <text x="664" y="25" text-anchor="middle" fill="#d5def0">WebDAV + WinFsp</text>
+  </g>
+</svg>

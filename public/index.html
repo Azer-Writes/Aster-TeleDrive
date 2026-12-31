@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeleVault — Encrypted Telegram Drive</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Auth / Lock Gate -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="logo-badge">TV</div>
+        <div>
+          <h1>TeleVault</h1>
+          <p class="muted">Zero-knowledge AES-256-GCM virtual drive</p>
+        </div>
+      </div>
+
+      <div id="authModeTitle" class="auth-title">Unlock your Vault</div>
+      <p id="authModeDesc" class="auth-desc">
+        Your master password never leaves RAM. Telegram only receives encrypted binary chunks.
+      </p>
+
+      <form id="authForm">
+        <label for="authPassword">Master Password</label>
+        <input id="authPassword" type="password" placeholder="Enter strong password (min 6 chars)" required minlength="6" autocomplete="current-password" />
+        <div id="authConfirmWrap" class="hidden">
+          <label for="authPasswordConfirm">Confirm Password</label>
+          <input id="authPasswordConfirm" type="password" placeholder="Repeat password" minlength="6" autocomplete="new-password" />
+        </div>
+        <button id="authSubmitBtn" type="submit" class="btn btn-primary btn-block">Unlock Vault</button>
+      </form>
+      <p id="authError" class="error-text hidden"></p>
+      <div class="auth-warning">
+        <strong>Important:</strong> Agar password bhool gaye toh data recover karna impossible hai — zero-knowledge encryption ka matlab Telegram ya koi bhi isey khol nahi sakta.
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="logo-badge">TV</div>
+        <div>
+          <div class="brand-name">TeleVault</div>
+          <div id="backendBadge" class="badge badge-mock">OFFLINE TEST</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="files">📁 Files</button>
+        <button class="nav-btn" data-view="transfers">⚡ Transfers <span id="activeJobsBadge" class="pill hidden">0</span></button>
+        <button class="nav-btn" data-view="telegram">🔗 Telegram Login</button>
+        <button class="nav-btn" data-view="settings">⚙️ Settings & Mount</button>
+      </nav>
+
+      <div class="sidebar-stats">
+        <div class="stat-label">Virtual Quota (Explorer)</div>
+        <div class="quota-bar"><div id="quotaFill" class="quota-fill" style="width: 1%"></div></div>
+        <div id="quotaText" class="stat-sub">0 B used of 1 PB*</div>
+        <div class="stat-grid">
+          <div>
+            <div class="stat-mini-label">RAM</div>
+            <div id="ramStat" class="stat-mini-val">-- MB</div>
+          </div>
+          <div>
+            <div class="stat-mini-label">Files</div>
+            <div id="fileCountStat" class="stat-mini-val">0</div>
+          </div>
+          <div>
+            <div class="stat-mini-label">Saved</div>
+            <div id="savedStat" class="stat-mini-val">0%</div>
+          </div>
+        </div>
+        <div class="sidebar-footnote">*Cosmetic Explorer display. Real space depends on Telegram limits.</div>
+      </div>
+
+      <button id="lockBtn" class="btn btn-ghost btn-block">🔒 Lock Vault</button>
+    </aside>
+
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="Instant SQLite file search across all folders..." />
+        </div>
+        <div class="top-actions">
+          <button id="newFolderBtn" class="btn btn-secondary">+ Folder</button>
+          <label class="btn btn-primary upload-label">
+            ↑ Upload Files
+            <input id="fileInput" type="file" multiple hidden />
+          </label>
+          <button id="mountQuickBtn" class="btn btn-accent">Mount T:</button>
+        </div>
+      </header>
+
+      <!-- Files View -->
+      <section id="view-files" class="view">
+        <div class="breadcrumbs-bar">
+          <div id="breadcrumbs" class="breadcrumbs"></div>
+          <span id="searchBanner" class="badge badge-info hidden"></span>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+          <table class="file-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Size</th>
+                <th>Chunks</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="fileTableBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty-state hidden">
+            <div class="empty-icon">🗄️</div>
+            <div>Drag &amp; drop any file here (even 5 GB+)</div>
+            <p class="muted">Files split into encrypted AES-256-GCM chunks and upload in parallel.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transfers View -->
+      <section id="view-transfers" class="view hidden">
+        <div class="section-head">
+          <h2>Parallel Upload Queue</h2>
+          <p class="muted">Write-back cache makes Explorer instant while chunks encrypt &amp; upload in background.</p>
+        </div>
+        <div id="jobsList" class="jobs-list"></div>
+      </section>
+
+      <!-- Telegram Login View -->
+      <section id="view-telegram" class="view hidden">
+        <div class="card">
+          <h2>Connect Telegram Account (MTProto)</h2>
+          <p class="muted">
+            Apni khud ki <code>api_id</code> aur <code>api_hash</code> <a href="https://my.telegram.org" target="_blank" rel="noreferrer">my.telegram.org</a> se banayein.
+            Official Telegram app keys kabhi use mat karna. Recommend: pehle secondary account pe test karo.
+          </p>
+
+          <div class="form-grid">
+            <div>
+              <label for="tgApiId">API ID</label>
+              <input id="tgApiId" type="number" placeholder="e.g. 12345678" />
+            </div>
+            <div>
+              <label for="tgApiHash">API Hash</label>
+              <input id="tgApiHash" type="text" placeholder="32-char hex string" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="tgQrStartBtn" class="btn btn-primary">Generate QR Login Code</button>
+            <button id="useMockBtn" class="btn btn-secondary">Switch to Offline Test Mode</button>
+          </div>
+
+          <div id="tgStatusBox" class="status-box hidden"></div>
+
+          <div id="tgQrBox" class="qr-box hidden">
+            <img id="tgQrImg" alt="Telegram QR Code" />
+            <p class="muted">Telegram App → Settings → Devices → Link Desktop Device → Scan QR</p>
+          </div>
+
+          <div id="tg2FABox" class="twofa-box hidden">
+            <label for="tg2FAPassword">Telegram 2FA Cloud Password</label>
+            <div class="btn-row">
+              <input id="tg2FAPassword" type="password" placeholder="Enter your 2FA password" />
+              <button id="tg2FASubmitBtn" class="btn btn-primary">Submit 2FA</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings & Mount View -->
+      <section id="view-settings" class="view hidden">
+        <div class="card">
+          <h2>Performance &amp; Encryption Settings</h2>
+          <div class="form-grid">
+            <div>
+              <label for="setChunkSize">Chunk Size (RAM vs Parallelism)</label>
+              <select id="setChunkSize">
+                <option value="4194304">4 MB (Ultra-low RAM)</option>
+                <option value="8388608">8 MB (Low RAM)</option>
+                <option value="16777216" selected>16 MB (Recommended Balanced)</option>
+                <option value="33554432">32 MB (Faster big files)</option>
+                <option value="67108864">64 MB (High bandwidth)</option>
+              </select>
+            </div>
+            <div>
+              <label for="setConcurrency">Parallel Upload Workers</label>
+              <select id="setConcurrency">
+                <option value="1">1 worker</option>
+                <option value="2">2 workers</option>
+                <option value="3" selected>3 workers (Recommended)</option>
+                <option value="4">4 workers</option>
+                <option value="6">6 workers</option>
+                <option value="8">8 workers (Max speed)</option>
+              </select>
+            </div>
+            <div>
+              <label for="setChannelTitle">Private Storage Channel Title</label>
+              <input id="setChannelTitle" type="text" placeholder="TeleVault-Storage" />
+            </div>
+            <div>
+              <label for="setMountLetter">Windows Drive Letter</label>
+              <input id="setMountLetter" type="text" maxlength="2" placeholder="T:" />
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="setAutoCompress" type="checkbox" checked />
+            <span>Auto-compress text/code/logs before AES-256-GCM encryption (makes uploads effectively faster than raw network!)</span>
+          </label>
+
+          <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+        </div>
+
+        <div class="card">
+          <h2>Windows File Explorer Mount (Pen Drive Mode)</h2>
+          <p class="muted">
+            WebDAV endpoint: <code id="webdavUrlText">http://127.0.0.1:49200</code><br />
+            For 50 MB+ files directly inside Windows Explorer without WebClient limits, install <strong>WinFsp</strong> + <strong>rclone</strong> — <code>mount-drive.bat</code> automatically detects them and enables full VFS write-back caching!
+          </p>
+          <div class="btn-row">
+            <button id="mountDriveBtn" class="btn btn-accent">Mount Drive</button>
+            <button id="unmountDriveBtn" class="btn btn-secondary">Unmount Drive</button>
+          </div>
+          <pre id="mountOutput" class="console-out hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Encrypted Metadata Manifest Backup</h2>
+          <p class="muted">
+            SQLite folder tree &amp; file keys ko master password se encrypt karke Telegram channel pe backup/restore karo (new PC recovery ke liye).
+          </p>
+          <div class="btn-row">
+            <button id="exportManifestBtn" class="btn btn-secondary">Backup Manifest to Channel</button>
+            <button id="importManifestBtn" class="btn btn-secondary">Restore Manifest from Channel</button>
+          </div>
+          <div id="manifestStatus" class="muted small-top"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Media Preview Modal -->
+  <div id="previewModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="previewTitle">Preview</span>
+        <button id="previewCloseBtn" class="btn btn-ghost">✕</button>
+      </div>
+      <div id="previewBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
